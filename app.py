@@ -34,20 +34,10 @@ df, scaler, km, X = muat_model()
 
 st.title("🌸 Clustering Iris dengan K-Means")
 
-tab1, tab2, tab3, tab4 = st.tabs(
-    ["Data", "Hasil Clustering", "Mencari K (Elbow)", "Prediksi Data Baru"]
-)
-
-# ---------------- TAB 1: DATA ----------------
-with tab1:
-    st.subheader("Dataset Iris")
-    st.write(f"Jumlah data: **{len(df)}** baris")
-    st.dataframe(df, use_container_width=True)
-    st.subheader("Statistik Deskriptif")
-    st.dataframe(df[FITUR].describe().round(2), use_container_width=True)
+tab_eval, tab_pred = st.tabs(["Evaluasi Model", "Prediksi Data Baru"])
 
 # ---------------- TAB 2: HASIL CLUSTERING ----------------
-with tab2:
+with tab_eval:
     st.subheader("Visualisasi Hasil Clustering")
     fig, ax = plt.subplots(1, 2, figsize=(12, 4.5))
     for a, (i, j, nama) in zip(ax, [(0, 1, "Sepal"), (2, 3, "Petal")]):
@@ -63,16 +53,17 @@ with tab2:
     st.subheader("Jumlah Data per Cluster")
     st.dataframe(
         df["Cluster"].value_counts().sort_index().rename("Jumlah data"),
-        use_container_width=True,
+        width="stretch",
     )
     st.subheader("Rata-rata Fitur per Cluster")
     st.dataframe(df.groupby("Cluster")[FITUR].mean().round(2),
-                 use_container_width=True)
+                 width="stretch")
     st.subheader("Dataset dengan Label Cluster")
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width="stretch")
 
 # ---------------- TAB 3: ELBOW ----------------
-with tab3:
+with tab_eval:
+    st.divider()
     st.subheader("Mencari Nilai K Terbaik (Elbow Method)")
     ks, inertias = hitung_elbow(X)
     fig2, ax2 = plt.subplots(figsize=(9, 4.5))
@@ -83,13 +74,13 @@ with tab3:
     st.pyplot(fig2)
     st.dataframe(
         pd.DataFrame({"k": ks, "Inertia": [round(v, 3) for v in inertias]}),
-        use_container_width=True, hide_index=True,
+        width="stretch", hide_index=True,
     )
     st.info("Siku (elbow) terbentuk di **K = 3**, sehingga jumlah cluster "
             "yang dipakai adalah 3.")
 
 # ---------------- TAB 4: PREDIKSI ----------------
-with tab4:
+with tab_pred:
     st.subheader("Prediksi Data Baru")
     st.write("Masukkan ukuran bunga, lalu lihat masuk ke cluster mana.")
     kolom = st.columns(4)
@@ -102,7 +93,7 @@ with tab4:
     titik = scaler.transform(data_baru.values)
     cluster = int(km.predict(titik)[0])
     st.success(f"Data tersebut masuk ke **Cluster {cluster}**")
-    st.dataframe(data_baru, use_container_width=True)
+    st.dataframe(data_baru, width="stretch")
 
     fig3, ax3 = plt.subplots(1, 2, figsize=(12, 4.5))
     for a, (i, j, nama) in zip(ax3, [(0, 1, "Sepal"), (2, 3, "Petal")]):
